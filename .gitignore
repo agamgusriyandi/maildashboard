@@ -1,0 +1,23 @@
+# File Konfigurasi Spesifik Server / Rahasia
+config.php
+.env
+
+# Dependensi Composer
+vendor/
+composer.lock
+
+# Direktori Lampiran Pengguna
+attachments/*
+!attachments/.gitkeep
+
+# Folder Tools/AI Assistant (Rahasia)
+.agents/
+.gemini/
+
+# Log / File Dokumentasi Privat
+docs/update.md
+
+# Log Sistem MacOS / IDE
+.DS_Store
+.idea/
+.vscode/
