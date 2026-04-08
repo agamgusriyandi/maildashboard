@@ -21,13 +21,15 @@ graph TD
     D --> E[Recipient Inbox]
 ```
 
-## 3. Alur Penarikan Email (IMAP)
+## 3. Alur Penarikan Email (IMAP Terbaru)
 ```mermaid
 graph TD
     A[Dashboard UI] --> B[Pure TCP Socket IMAP Connection]
-    B --> C[Fetch Email Metadata via webklex/php-imap]
-    C --> D[Cache to Local State/DB]
-    D --> E[Display to UI]
+    B --> C[Hitung Total Email di Server]
+    C --> D[Hitung Pagination untuk Halaman Terakhir]
+    D --> E[Fetch 10 Email Terbaru via webklex/php-imap]
+    E --> F[Reverse Array untuk Tampilan Terbaru di Atas]
+    F --> G[Display to UI]
 ```
 
 ---

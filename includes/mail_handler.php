@@ -42,7 +42,8 @@ class MailHandler {
     }
 
     /**
-     * Menarik email via IMAP Hestia (dengan pure PHP IMAP, tanpa perlu imap extension)
+     * Menarik email via IMAP Hestia (Pure PHP Socket, tanpa ext-imap)
+     * Strategi: Ambil semua UID (ringan), potong 10 terakhir, lalu fetch detail.
      */
     public static function fetchEmails($settings) {
         try {
@@ -60,14 +61,24 @@ class MailHandler {
             $client->connect();
             $folder = $client->getFolder('INBOX');
 
-            // Ambil 10 pesan terbaru, diurutkan secara descending (terbaru di atas)
-            $messages = $folder->query()->all()->limit(10, 1)->setFetchFlags(false)->get();
+            // Hitung total pesan untuk menentukan halaman terakhir
+            $total = $folder->query()->all()->setFetchBody(false)->setFetchFlags(false)->count();
+            
+            if ($total === 0) {
+                $client->disconnect();
+                return [];
+            }
+
+            // Hitung halaman terakhir agar mendapat 10 email TERBARU
+            $perPage = 10;
+            $lastPage = max(1, ceil($total / $perPage));
+            
+            // Fetch halaman terakhir (berisi email terbaru)
+            $messages = $folder->query()->all()->limit($perPage, $lastPage)->setFetchFlags(false)->get();
 
             $emails = [];
             foreach ($messages as $message) {
-                // Formatting data dari library webklex/php-imap
                 $subject = (string) $message->getSubject();
-
                 $from = $message->getFrom()[0]->mail ?? 'Unknown';
                 
                 $dateObj = $message->getDate();
@@ -89,7 +100,7 @@ class MailHandler {
             
             $client->disconnect();
             
-            // Urutkan manual array dari yang terbaru
+            // Balik urutan agar email terbaru tampil paling atas
             return array_reverse($emails);
         } catch (\Exception $e) {
             return "Error: " . $e->getMessage();
